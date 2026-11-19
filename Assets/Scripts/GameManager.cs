@@ -59,6 +59,7 @@ public class GameManager : MonoBehaviour
             Destroy(child.gameObject);
         }
         
+        //TODO: Fix this the hand doesn't show
         foreach (Tile ptile in players[0].GetHand())
         {
             
