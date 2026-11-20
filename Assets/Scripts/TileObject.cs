@@ -16,7 +16,6 @@ public class TileObject : MonoBehaviour
         image = GetComponent<Image>();
         evt = GetComponent<EventTrigger>();
         image.sprite = Resources.Load<Sprite>("Tiles/" + tile);
-        Debug.Log(tile);
 
         EventTrigger.Entry click = new()
         {
@@ -31,6 +30,7 @@ public class TileObject : MonoBehaviour
     {
         Debug.Log(tile + " clicked");
         owner.SelectTile(tile);
+        owner.Discard();
     }
 
     public Tile GetTile()
