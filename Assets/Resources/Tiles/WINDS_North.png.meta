@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fd86dbbd5d820ec4eae2625a1493780c
+guid: e1a4c40f24277adb68860692a5114d0d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -848148148287009900
-    second: WINDS_North_0
+      213: -3763519431815011388
+    second: WINDS_South_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -56,7 +56,9 @@ TextureImporter:
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
+  spriteTessellationMethod: 0
   spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -100,7 +102,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WINDS_North_0
+      name: WINDS_South_0
       rect:
         serializedVersion: 2
         x: 9
@@ -115,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 49b8278b0c5ca34f0800000000000000
-      internalID: -848148148287009900
+      spriteID: 4c3e269440b45cbc0800000000000000
+      internalID: -3763519431815011388
       vertices: []
       indices: 
       edges: []
@@ -135,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      WINDS_North_0: -848148148287009900
+      WINDS_South_0: -3763519431815011388
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

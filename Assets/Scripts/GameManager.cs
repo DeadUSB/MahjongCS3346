@@ -1,75 +1,205 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro; // FOR TESTING
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    // Tiles
+        // Tile related variables
+
+    /// <summary>
+    /// The deck of tiles for the game.
+    /// </summary>
     private List<Tile> deck;
+
+    /// <summary>
+    /// All tiles discarded by players.
+    /// </summary>
     private List<Tile> discards;
+
+    /// <summary>
+    /// The most recently discarded tile.
+    /// </summary>
     private Tile recentDiscard;
+
+
+        // Player related variables
+
+    /// <summary>
+    /// List of players.
+    /// </summary>
+    private List<Player> players;
+
+    /// <summary>
+    /// The index of the active player in List players.
+    /// </summary>
+    private int activePlayer;
+
+
+        // VARIABLES FOR TESTING: REMOVE LATER
+    [Header("TESTING VARIABLES")]
     [SerializeField] private GameObject tileObject;
     [SerializeField] private Transform handRect;
-
-    // Players
-    private List<Player> players;
-    private Player activePlayer;
+    [SerializeField] private TextMeshProUGUI activePlayerLabel;
+    [SerializeField] private TextMeshProUGUI recentDiscardLabel;
 
 
     void Start()
     {
+        // All players will be children of the game manager
         players = GetComponentsInChildren<Player>().ToList();
         if (players.Count > 4) Debug.LogError("There are more than 4 players!"); 
 
+        // Prepare the deck
         buildDeck();
         deck.Shuffle();
         
+        // Every player begins by drawing 13 tiles.
         for (int i = 0; i < 13; ++i)
         {
             foreach (Player player in players)
             {
-                player.Draw(deck.First());
-                deck.Remove(deck.First());
+                Draw(player);
             }
         }
 
-        // Pick dealer
-        activePlayer = players[UnityEngine.Random.Range(0, players.Count)];
-        activePlayer.Draw(deck.First());
-        deck.Remove(deck.First());
+        // Pick dealer at random
+        activePlayer = UnityEngine.Random.Range(0, players.Count);
+        Draw(players[activePlayer]); // Dealer must draw an extra tile to discard
 
-        // start game
 
-        // Load player 1's hand on screen for testing
-        foreach (Tile tile in players[0].GetHand())
+        // Start game!
+
+
+            // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
+        foreach (Tile tile in players[activePlayer].GetHand())
         {
             var obj = Instantiate(tileObject, handRect);
-            obj.GetComponent<TileObject>().Initialize(tile, players[0]);
+            obj.GetComponent<TileObject>().Initialize(tile, players[activePlayer]);
+        }
+
+        activePlayerLabel.text = "player: " + activePlayer;
+
+    }
+
+    /// <summary>
+    /// Draws a tile from the deck and gives it to the player.
+    /// </summary>
+    /// <param name="player">The player drawing a new tile.</param>
+    /// <param name="fromEndOfDeck">If true, take the tile from the end instead of the front of the deck.</param>
+    public void Draw(Player player, bool fromEndOfDeck = false)
+    {
+        if (deck.Count == 0) EndGame(null); // Deck is empty, game is a tie
+
+        if (fromEndOfDeck)
+        {
+            player.Draw(deck.Last());
+            deck.Remove(deck.Last());
+        }
+        else
+        {
+            player.Draw(deck.First());
+            deck.Remove(deck.First());
         }
     }
 
+    /// <summary>
+    /// Discards the given tile and ends the current turn.
+    /// </summary>
+    /// <param name="tile">The tile being discarded</param>
     public void Discard(Tile tile)
     {
+        // Puts the discarded tile in the discards pile
         discards.Add(tile);
+
+        // Sets the new recent discard for stealing
         recentDiscard = tile;
 
+        // End the current turn and move to the next player.
+        NextTurn();
+
+
+            // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
+        recentDiscardLabel.text = "Discarded: " + recentDiscard.ToString();
+    }
+
+    /// <summary>
+    /// <b>UNIMPLEMENTED</b>
+    /// Checks if any players can steal the recent discard.
+    /// </summary>
+    /// <remarks>
+    /// <i>Could we implement this as a Coroutine?</i>
+    /// </remarks>
+    private void CheckForSteal()
+    {
+        foreach (Player player in players)
+        {
+            // if (player.CanSteal(recentDiscard)) // TODO: Add function "CanSteal" to player
+            // {
+            //     // Propose the option of stealing to the player.
+
+            //     // If they want to steal, set the activePlayer to their position in the list.
+            //     //   Give stolen tile to the player. They now must discard a tile.
+
+            //     // If they do not want to steal, we progress turn order as normal.
+            // }
+        }
+    }
+
+    /// <summary>
+    /// Moves on to the next player's turn
+    /// </summary>
+    private void NextTurn()
+    {
+        // Check if any players can steal the recent discard.
+        CheckForSteal();
+
+        // Moves on to next player's turn
+        activePlayer = (activePlayer >= players.Count - 1) ? 0 : activePlayer + 1;
+        Draw(players[activePlayer]);
+
+
+            // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
         foreach (Transform child in handRect.GetComponentsInChildren<Transform>())
         {
+            if (child == handRect) continue;
             Destroy(child.gameObject);
         }
         
-        //TODO: Fix this the hand doesn't show
-        foreach (Tile ptile in players[0].GetHand())
+        foreach (Tile ptile in players[activePlayer].GetHand())
         {
-            
-
             var obj = Instantiate(tileObject, handRect);
-            obj.GetComponent<TileObject>().Initialize(ptile, players[0]);
+            obj.GetComponent<TileObject>().Initialize(ptile, players[activePlayer]);
+        }
+
+        activePlayerLabel.text = "player: " + activePlayer;
+    }
+
+    /// <summary>
+    /// Ends the game with the given player as the winner.
+    /// If null, the game is a draw.
+    /// </summary>
+    /// <param name="winner">The winner of the game. If null, the game is a draw.</param>
+    private void EndGame(Player winner)
+    {
+        // TODO: Proper game-end logic, though this will likely be solved in the UI.
+
+        if (winner == null)
+        {
+            Debug.Log("Game is a draw!");
+        }
+        else
+        {
+            // TODO: Validate the player has actually won...
+            Debug.Log(winner.name + " is the winner!!");
         }
     }
 
 
+    /// <summary>
+    /// Populates the deck by creating every tile and adding it 4 times
+    /// </summary>
     void buildDeck()
     {
         deck = new();
@@ -77,12 +207,8 @@ public class GameManager : MonoBehaviour
 
         foreach(Suit suit in Enum.GetValues(typeof(Suit)))
         {
-            // Debug.Log(suit);
-
             foreach(Tile tile in buildSet(suit))
             {
-                // Debug.Log(tile);
-
                 if (suit is Suit.FLOWERS or Suit.SEASONS) // 1 of each flower & season
                 {
                     deck.Add(tile);
@@ -95,9 +221,16 @@ public class GameManager : MonoBehaviour
                     }
                 }
             }
-
-            // Debug.Log(deck.Count);
         }
+    }
+
+    /// <summary>
+    /// Returns the player that is currently playing their turn.
+    /// </summary>
+    /// <returns>players[activePlayer]</returns>
+    public Player GetActivePlayer()
+    {
+        return players[activePlayer];
     }
 
     Tile buildTile(Suit suit, int value)
