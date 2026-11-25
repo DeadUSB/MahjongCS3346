@@ -6,6 +6,8 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
+    private UIManager uiManager;
+
         // Tile related variables
 
     /// <summary>
@@ -39,6 +41,7 @@ public class GameManager : MonoBehaviour
 
         // VARIABLES FOR TESTING: REMOVE LATER
     [Header("TESTING VARIABLES")]
+    [SerializeField] private bool testing = false;
     [SerializeField] private GameObject tileObject;
     [SerializeField] private Transform handRect;
     [SerializeField] private TextMeshProUGUI activePlayerLabel;
@@ -47,6 +50,8 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        uiManager = GameObject.FindGameObjectWithTag("UIController").GetComponent<UIManager>();
+
         // All players will be children of the game manager
         players = GetComponentsInChildren<Player>().ToList();
         if (players.Count > 4) Debug.LogError("There are more than 4 players!"); 
@@ -64,23 +69,38 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        // We are player 1 (players[0])
+        uiManager.UpdateDiscards(discards);
+        uiManager.HideOptions();
+
         // Pick dealer at random
         activePlayer = UnityEngine.Random.Range(0, players.Count);
+        activePlayerLabel.text = "player: " + (activePlayer+1);
+
         Draw(players[activePlayer]); // Dealer must draw an extra tile to discard
 
-
-        // Start game!
-
-
-            // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
-        foreach (Tile tile in players[activePlayer].GetHand())
+        if (activePlayer != 0)
         {
-            var obj = Instantiate(tileObject, handRect);
-            obj.GetComponent<TileObject>().Initialize(tile, players[activePlayer]);
+            var plr = players[activePlayer];
+            plr.SelectTile(plr.GetHand().Last());
+            plr.Discard();
+        }
+        else
+        {
+            uiManager.UpdateHand(players[0]);
+            uiManager.ShowOptions(true, false, false);
         }
 
-        activePlayerLabel.text = "player: " + activePlayer;
+            // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
+        if (testing)
+        {
+            foreach (Tile tile in players[activePlayer].GetHand())
+            {
+                var obj = Instantiate(tileObject, handRect);
+                obj.GetComponent<TileObject>().Initialize(tile, players[activePlayer]);
+            }
 
+        }
     }
 
     /// <summary>
@@ -121,59 +141,117 @@ public class GameManager : MonoBehaviour
 
 
             // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
-        recentDiscardLabel.text = "Discarded: " + recentDiscard.ToString();
+        if (testing)
+        {
+            recentDiscardLabel.text = "Discarded: " + recentDiscard.ToString();
+        }
     }
 
     /// <summary>
-    /// <b>UNIMPLEMENTED</b>
+    /// Gives the most recent discard to the player that called the steal.
+    /// Sets the active turn to the player.
+    /// </summary>
+    /// <param name="player">The player stealing the recent discard.</param>
+    public void Steal(Player player)
+    {
+        player.Draw(recentDiscard);
+        activePlayer = players.IndexOf(player);
+    }
+
+    /// <summary>
     /// Checks if any players can steal the recent discard.
     /// </summary>
     /// <remarks>
     /// <i>Could we implement this as a Coroutine?</i>
     /// </remarks>
-    private void CheckForSteal()
+    private List<Player> CheckForSteal()
     {
+        List<Player> stealers = new();
         foreach (Player player in players)
         {
-            // if (player.CanSteal(recentDiscard)) // TODO: Add function "CanSteal" to player
-            // {
-            //     // Propose the option of stealing to the player.
+            var steal = player.CanSteal(recentDiscard);
 
-            //     // If they want to steal, set the activePlayer to their position in the list.
-            //     //   Give stolen tile to the player. They now must discard a tile.
+            if (steal != null)
+            {
+                if (steal is MeldType.Chow)
+                {
+                    // TODO: check the tile in question was discarded by the player on their left
+                }
 
-            //     // If they do not want to steal, we progress turn order as normal.
-            // }
+                // Propose the option of stealing to the player.
+
+                // If they want to steal, set the activePlayer to their position in the list.
+                //   Give stolen tile to the player. They now must discard a tile.
+
+                // If they do not want to steal, we progress turn order as normal.
+
+                Debug.Log(player + " can steal " + recentDiscard + " to form a " + steal);
+                stealers.Add(player);
+            }
         }
+
+        return stealers;
     }
+
+
+    // TODO: maybe figure out a better way to handle game state and the current player's turn
 
     /// <summary>
     /// Moves on to the next player's turn
     /// </summary>
     private void NextTurn()
     {
+        var stealers = CheckForSteal();
+
         // Check if any players can steal the recent discard.
-        CheckForSteal();
+        if (stealers.Count > 0)
+        {
+            if (stealers.Contains(players[0]))
+            {
+                uiManager.ShowOptions(false, true, true);
+                // return;
+
+                // TODO: find a way to pass the steal elegantly
+            }
+        }
 
         // Moves on to next player's turn
         activePlayer = (activePlayer >= players.Count - 1) ? 0 : activePlayer + 1;
+        activePlayerLabel.text = "player: " + (activePlayer+1);
         Draw(players[activePlayer]);
 
+        uiManager.UpdateDiscards(discards);
+
+        if (activePlayer != 0)  // Here is where the AI makes their move
+        {   // The greatest AI to ever exist
+            var plr = players[activePlayer];
+            plr.SelectTile(plr.GetHand().Last());
+            plr.Discard();
+        }
+        else
+        {
+            Debug.Log("Your turn again!");
+            uiManager.UpdateHand(players[0]);
+            uiManager.ShowOptions(true, false, false);
+        }
 
             // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
-        foreach (Transform child in handRect.GetComponentsInChildren<Transform>())
+        if (testing)
         {
-            if (child == handRect) continue;
-            Destroy(child.gameObject);
-        }
-        
-        foreach (Tile ptile in players[activePlayer].GetHand())
-        {
-            var obj = Instantiate(tileObject, handRect);
-            obj.GetComponent<TileObject>().Initialize(ptile, players[activePlayer]);
-        }
+            foreach (Transform child in handRect.GetComponentsInChildren<Transform>())
+            {
+                if (child == handRect) continue;
+                Destroy(child.gameObject);
+            }
+            
+            foreach (Tile ptile in players[activePlayer].GetHand())
+            {
+                var obj = Instantiate(tileObject, handRect);
+                obj.GetComponent<TileObject>().Initialize(ptile, players[activePlayer]);
+            }
 
-        activePlayerLabel.text = "player: " + activePlayer;
+            activePlayerLabel.text = "player: " + activePlayer;
+        }
     }
 
     /// <summary>
@@ -231,6 +309,11 @@ public class GameManager : MonoBehaviour
     public Player GetActivePlayer()
     {
         return players[activePlayer];
+    }
+
+    public Tile GetRecentDiscard()
+    {
+        return recentDiscard;
     }
 
     Tile buildTile(Suit suit, int value)

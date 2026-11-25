@@ -1,12 +1,38 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Player : MonoBehaviour
 {
     private GameManager manager;
 
+    /// <summary>
+    /// The player's hand.
+    /// </summary>
     private List<Tile> hand = new();
+
+    /// <summary>
+    /// The player's melds.
+    /// </summary>
+    private List<Meld> melds = new();
+
+    /// <summary>
+    /// A dictionary of tiles the player can steal, and the meld it would form if they did so.
+    ///  Key: Tile that can be stolen, Value: The meld it will form
+    /// </summary>
+    private Dictionary<Tile, MeldType> canSteal = new();
+
+    /// <summary>
+    /// The selected tile, used for discarding.
+    /// </summary>
     private Tile selectedTile;
+
+    /// <summary>
+    /// The most recently drawn tile.
+    /// </summary>
+    private Tile recentDraw;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -14,13 +40,157 @@ public class Player : MonoBehaviour
         manager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
     }
 
+    /// <summary>
+    /// Returns this player's hand.
+    /// </summary>
+    /// <returns>This player's hand.</returns>
     public List<Tile> GetHand()
     {
         return hand;
     }
 
-    // Sorts player hand by suit, then by tile value
-    public void SortHand()
+    /// <summary>
+    /// Places the tile into this player's hand.
+    /// </summary>
+    /// <param name="tile">The new tile given to the player.</param>
+    public void Draw(Tile tile)
+    {
+        hand.Add(tile);
+        recentDraw = tile;
+        SortHand();
+        FormMelds();
+    }
+
+    /// <summary>
+    /// Selects a tile.
+    /// </summary>
+    /// <param name="tile">The tile selected from the hand.</param>
+    public void SelectTile(Tile tile)
+    {
+        selectedTile = tile;
+    }
+
+    /// <summary>
+    /// Discards the selected tile.
+    /// </summary>
+    public void Discard()
+    {
+        if (hand.Contains(selectedTile)) {
+            hand.Remove(selectedTile);
+            GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>().Discard(selectedTile);
+            selectedTile = null;
+        }
+        else
+        {
+            Debug.LogError(name + " is trying to discard a tile they do not have!");
+        }
+    }
+
+
+    /// <summary>
+    /// Steal the most recently discarded tile.
+    /// </summary>
+    /// <remarks>
+    /// ONLY offered when you can steal a tile.
+    /// </remarks>
+    public void Steal()
+    {
+        manager.Steal(this);
+    }
+
+
+    /// <summary>
+    /// Pass on stealing a tile, preserving turn order.
+    /// </summary>
+    /// <remarks>
+    /// ONLY offered when you can steal a tile.
+    /// </remarks>
+    public void Pass()
+    {
+        
+    }
+
+
+    /// <summary>
+    /// Checks if this player can steal the given tile.
+    /// </summary>
+    /// <param name="recentDiscard">The most recently discarded tile.</param>
+    /// <returns>The meld that would be formed if they stole the tile. Null if they cannot steal the tile.</returns>
+    public MeldType? CanSteal(Tile recentDiscard)
+    {
+        try
+        {
+            return canSteal[recentDiscard];
+        }
+        catch (KeyNotFoundException)
+        {
+            return null;
+        }
+    }
+
+
+
+    /// <summary>
+    /// Checks the player's hand and forms melds accordingly.
+    /// Also checks what can be stolen to form other melds.
+    /// </summary>
+    private void FormMelds()
+    {
+        if (hand.Count < 14) return;
+        melds = new();
+        canSteal = new();
+
+        // Pongs & Kongs
+
+        // Forms a list of all duplicates
+        // Source - https://stackoverflow.com/a/18547390
+        // Posted by Save, modified by community. See post 'Timeline' for change history
+        // Retrieved 2026-11-25, License - CC BY-SA 3.0
+        var sets = hand.GroupBy(x => x)
+                        .Where(g => g.Count() > 1)
+                        .Select(y => new { Tile = y.Key, Counter = y.Count() })
+                        .ToList();
+
+        Debug.Log(name + "'s pongs/kongs: " + sets.Count);
+
+        foreach (var set in sets)
+        {
+            switch (set.Counter)
+            {
+                case 2: // Not a meld yet, but can now be stolen
+                    canSteal.Add(set.Tile, MeldType.Pong);
+                    break;
+                case 3: // A meld, and can still be stolen to form a Kong
+                    canSteal.Add(set.Tile, MeldType.Kong);
+                    melds.Add(new(MeldType.Pong, false, new List<Tile> {set.Tile, set.Tile, set.Tile}));
+                    break;
+                case 4: // A meld, but you cannot steal any more
+                    melds.Add(new(MeldType.Kong, false, new List<Tile> {set.Tile, set.Tile, set.Tile, set.Tile}));
+                    break;
+            }
+        }
+
+        // Chows
+
+        // TODO: recognize runs and possible steals stemming from them
+        //          If the player has matching suit of x and x + 1, then x - 1 and x + 2 should be stealable
+        //          If they already have 3 in a run, they cannot steal from that run but they can steal x - 2 or x + 3 respectively
+        //              but that does not count as an extra run.
+        // you get it.
+
+        var runs = hand.GroupBy(x => x);
+
+        // foreach (Suit suit in Enum.GetValues(typeof(Suit)))
+        // {
+        //     runs[suit]
+        // }
+    }
+
+
+    /// <summary>
+    /// Sorts player hand by suit, then by tile value
+    /// </summary>
+    private void SortHand()
     {
         hand.Sort((a, b) =>
         {
@@ -35,28 +205,5 @@ public class Player : MonoBehaviour
             // If suits are same, sort by tile value
             return a.GetValue().CompareTo(b.GetValue());
         });
-    }
-
-    public void Draw(Tile tile)
-    {
-        hand.Add(tile);
-        SortHand();
-    }
-
-    public void SelectTile(Tile tile)
-    {
-        selectedTile = tile;
-    }
-
-    public void Discard()
-    {
-        if (hand.Contains(selectedTile)) {
-            hand.Remove(selectedTile);
-            manager.Discard(selectedTile);
-        }
-        else
-        {
-            Debug.LogError(name + " is trying to discard a tile they do not have!");
-        }
     }
 }

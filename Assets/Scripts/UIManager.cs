@@ -9,6 +9,8 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
+    private GameManager manager;
+
     [Header("Your hand")]
     [SerializeField] private Transform handRect;
     [SerializeField] private GameObject toDrawOrDiscardSection;
@@ -19,20 +21,23 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Transform discardRect;
     [SerializeField] private GameObject discardTilePrefab;
 
+    [SerializeField] private GameObject btnDiscard;
+    [SerializeField] private GameObject btnSteal;
     [SerializeField] private GameObject btnPass;
-    [SerializeField] private GameObject btnPong;
-    [SerializeField] private GameObject btnKong;
-    [SerializeField] private GameObject btnChow;
-    [SerializeField] private GameObject btnMahjong;//Button to win the game
 
     
 
     [Header("Pop up")]
     [SerializeField] private GameObject popupPanel;
-    [SerializeField] private TMP_Text popupText;
+    [SerializeField] private TextMeshProUGUI popupText;
 
 
-    public void Discard(GameManager g)
+    void Start()
+    {
+        manager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
+    }
+
+    public void Discard()
     {
         //Remove the tile to be discarded on the right
         toDrawOrDiscardSection.SetActive(false);
@@ -45,7 +50,7 @@ public class UIManager : MonoBehaviour
         //I think that's all if there's anything else let me know
     }
 
-    public void Draw(GameManager g)
+    public void Draw()
     {
         //Pop up the newly drawn tile
         toDrawOrDiscardSection.SetActive(true);
@@ -64,118 +69,134 @@ public class UIManager : MonoBehaviour
         // btnKong.SetActive(false);
         // btnMahjong.SetActive(false);
 
-        ShowHand(player);
-        ShowDiscards(discards);
+        UpdateHand(player);
+        UpdateDiscards(discards);
     }
 
     //A hand has 13 tiles (-3 per meld)
-    public void ShowHand(Player player)
+    public void UpdateHand(Player player)
     {
         Clear(handRect);
-        Clear(toDrawOrDiscardSection.transform);
 
-        List<Tile> hand = player.GetHand();
-        bool hasDrawn = false;
-
-        if (hand.Count % 3 == 2)
+        foreach (Tile tile in player.GetHand())
         {
-            hasDrawn = true;
+            Spawn(tile, handRect, player);
         }
 
-        Tile drawn;//Stores tile that player just drew
-        IEnumerable<Tile> rest;//Stores the rest of the tiles
+        // Clear(toDrawOrDiscardSection.transform);
 
-        if(hasDrawn == true)
-        {
-            drawn = hand[hand.Count-1];
-            rest = hand.Take(hand.Count-1);
-        }
-        else
-        {
-            drawn = null;
-            rest = hand;
-        }
+        // List<Tile> hand = player.GetHand();
+        // bool hasDrawn = false;
 
-        foreach (Tile t in rest.OrderBy(t => t.GetSuit()).ThenBy(t => t.GetValue()))
-            Spawn(t, player, handRect);
+        // if (hand.Count % 3 == 2)
+        // {
+        //     hasDrawn = true;
+        // }
 
-        if (hasDrawn) Spawn(drawn, player, toDrawOrDiscardSection.transform);// clickable the same way as the others
+        // Tile drawn;//Stores tile that player just drew
+        // IEnumerable<Tile> rest;//Stores the rest of the tiles
+
+        // if(hasDrawn == true)
+        // {
+        //     drawn = hand[hand.Count-1];
+        //     rest = hand.Take(hand.Count-1);
+        // }
+        // else
+        // {
+        //     drawn = null;
+        //     rest = hand;
+        // }
+
+        // foreach (Tile t in rest.OrderBy(t => t.GetSuit()).ThenBy(t => t.GetValue()))
+        //     Spawn(t, player, handRect);
+
+        // if (hasDrawn) Spawn(drawn, player, toDrawOrDiscardSection.transform);// clickable the same way as the others
     }
 
-    public void ShowDiscards(List<Tile> discards)
+    public void UpdateDiscards(List<Tile> discards)
     {
         Clear(discardRect);
 
-        //
-        for(int i=0; i<discards.Count; ++i)
+        foreach (Tile tile in discards)
         {
-            GameObject obj = Instantiate(discardTilePrefab, discardRect);
-            obj.GetComponent<Image>().sprite = Resources.Load<Sprite>("Tiles/" + discards[i]);
-            //Make the most recent discard stand out
-            int recentIndex = discards.Count-1;
-            if (i == recentIndex)
-            {
-                obj.transform.localScale = Vector3.one*1.15f;//Makes the last tile bigger to highlight it
-            }
+            Spawn(tile, discardRect);
         }
 
-        
+        //Makes the last tile bigger to highlight it
+        if (discardRect.childCount > 1)
+            discardRect.GetChild(discardRect.childCount - 1).transform.localScale *= 1.5f;
+
+        //
+        // for(int i=0; i<discards.Count; ++i)
+        // {
+        //     GameObject obj = Instantiate(discardTilePrefab, discardRect);
+        //     obj.GetComponent<Image>().sprite = Resources.Load<Sprite>("Tiles/" + discards[i]);
+        //     //Make the most recent discard stand out
+        //     int recentIndex = discards.Count-1;
+        //     if (i == recentIndex)
+        //     {
+        //         obj.transform.localScale = Vector3.one*1.15f;//Makes the last tile bigger to highlight it
+        //     }
+        // }
     }
 
-    //Called when current player has three of a kind and draws into 4 of a kind
-    public void Kong(GameManager g)
+// sorry for replacing a lot of this script warren
+// i didnt really see the point of separate pong/kong/chow buttons since they all achieve the same thing 
+//  -kareem
+
+
+    // //Called when current player has three of a kind and draws into 4 of a kind
+    // public void Kong()
+    // {
+    //     //Show Kong button
+    //     btnKong.SetActive(true);
+
+    //     //Draw one from opposite end of deck to ensure you have proper number of tiles remaining
+    //     //Should not matter either end for our purposes
+    //     Draw();
+
+    //     Discard();   
+
+    //     //Hide Kong button
+    //     btnKong.SetActive(false);
+    // }
+
+    // public void Pong()
+    // {
+    //     //Show Pong button
+    //     btnPong.SetActive(true);
+
+    //     Discard();  
+
+    //     btnPong.SetActive(false); 
+    // }
+
+    // public void Chow()
+    // {
+    //     //Show Chow button
+    //     btnChow.SetActive(true);
+
+    //     Discard();  
+
+    //     btnChow.SetActive(false); 
+    // }
+
+    // public void Mahjong()
+    // {
+    //     //Show Mahjong button
+    //     btnMahjong.SetActive(true);
+    // }
+
+    public void ShowOptions(bool disc=true, bool steal=true, bool pass=true)
     {
-        //Show Kong button
-        btnKong.SetActive(true);
-
-        //Draw one from opposite end of deck to ensure you have proper number of tiles remaining
-        //Should not matter either end for our purposes
-        Draw(g);
-
-        Discard(g);   
-
-        //Hide Kong button
-        btnKong.SetActive(false);
-    }
-
-    public void Pong(GameManager g)
-    {
-        //Show Pong button
-        btnPong.SetActive(true);
-
-        Discard(g);  
-
-        btnPong.SetActive(false); 
-    }
-
-    public void Chow(GameManager g)
-    {
-        //Show Chow button
-        btnChow.SetActive(true);
-
-        Discard(g);  
-
-        btnChow.SetActive(false); 
-    }
-
-    public void Mahjong(GameManager g)
-    {
-        //Show Mahjong button
-        btnMahjong.SetActive(true);
-    }
-
-    public void ShowOptions(bool pass, bool pong, bool kong, bool chow, bool mahjong)
-    {
+        btnDiscard.SetActive(disc);
+        btnSteal.SetActive(steal);
         btnPass.SetActive(pass);
-        btnPong.SetActive(pong);
-        btnKong.SetActive(kong);
-        btnChow.SetActive(chow);
-        btnMahjong.SetActive(mahjong);
     }
 
     public void HideOptions()
     {
-        ShowOptions(false, false, false, false, false);
+        ShowOptions(false, false, false);
     }
 
     //Used whenever there is oppurtunity to pong, kong, chow,
@@ -187,7 +208,7 @@ public class UIManager : MonoBehaviour
 
     //Helper methods
     //Makes a tile
-    private void Spawn(Tile tile, Player owner, Transform parent)
+    private void Spawn(Tile tile, Transform parent, Player owner=null)
     {
         GameObject obj = Instantiate(tilePrefab, parent);
         obj.GetComponent<TileObject>().Initialize(tile, owner);
@@ -198,6 +219,7 @@ public class UIManager : MonoBehaviour
     {
         foreach (Transform child in parent)
         {
+            if (child == parent) continue;
             Destroy(child.gameObject);
         }
     }

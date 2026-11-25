@@ -1,9 +1,28 @@
 //Stores which 
 using System.Collections.Generic;
-using UnityEngine;
-public enum MeldType {Chow, Pong, Kong}
-public class Meld : MonoBehaviour
+
+public enum MeldType
 {
-    public MeldType type;
-    public List<Tile> tiles;  
+    Pong,
+    Kong,
+    Chow
+}
+
+public class Meld
+{
+    private MeldType type;
+    private List<Tile> tiles;
+    private bool revealed;
+
+    public Meld(MeldType meldType, bool revealed , List<Tile> tiles)
+    {
+        type = meldType;
+        this.revealed = revealed;
+        this.tiles = tiles;
+    }
+    
+    public bool IsRevealed()
+    {
+        return revealed;
+    }
 }
