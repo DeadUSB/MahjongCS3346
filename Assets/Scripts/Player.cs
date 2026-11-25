@@ -19,9 +19,28 @@ public class Player : MonoBehaviour
         return hand;
     }
 
+    // Sorts player hand by suit, then by tile value
+    public void SortHand()
+    {
+        hand.Sort((a, b) =>
+        {
+            // First compare suits using their enum values
+            int suitComparison = a.GetSuit().CompareTo(b.GetSuit());
+
+            if (suitComparison != 0)
+            {
+                return suitComparison;
+            }
+
+            // If suits are same, sort by tile value
+            return a.GetValue().CompareTo(b.GetValue());
+        });
+    }
+
     public void Draw(Tile tile)
     {
         hand.Add(tile);
+        SortHand();
     }
 
     public void SelectTile(Tile tile)
