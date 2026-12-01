@@ -95,7 +95,7 @@ public class Player : MonoBehaviour
     /// </remarks>
     public void Steal()
     {
-        manager.Steal(this);
+        manager.ResolveSteal(this);
     }
 
 
@@ -206,4 +206,37 @@ public class Player : MonoBehaviour
             return a.GetValue().CompareTo(b.GetValue());
         });
     }
+
+    /// <summary>
+    /// Returns true if tiles are the same
+    /// </summary>
+    private bool Same(Tile a, Tile b)
+    {
+        return a.GetSuit() == b.GetSuit() && a.GetValue() == b.GetValue();
+    }
+
+    /// <summary>
+    /// Returns true if tiles are the same
+    /// </summary>
+    // GetStealMeld: generated with Claude (Anthropic, Claude Sonnet 5.5), Nov 30, 2026,
+    // then integrated and modified by [Warren Dee]. Returns the type of Meld given a tile discarded
+    public MeldType? GetStealMeld(Tile discard, bool canChow)
+    {
+        //bool Same(Tile a, Tile b) => a.GetSuit() == b.GetSuit() && a.GetValue() == b.GetValue();
+        int numSame = hand.Count(t => Same(t, discard));
+        if (numSame >= 3) return MeldType.Kong;
+        if (numSame >= 2) return MeldType.Pong;
+
+        Suit s = discard.GetSuit();
+        if (canChow && (s is Suit.DOTS or Suit.BAMBOO or Suit.CHARACTERS))
+        {
+            int v = discard.GetValue();
+            bool Has(int x) => hand.Any(t => t.GetSuit() == s && t.GetValue() == x);
+            if ((Has(v - 2) && Has(v - 1)) || (Has(v - 1) && Has(v + 1)) || (Has(v + 1) && Has(v + 2)))
+                return MeldType.Chow;
+        }
+        return null;
+    }
+
+
 }

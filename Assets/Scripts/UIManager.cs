@@ -1,9 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
 using TMPro;
-using Unity.VisualScripting;
-using UnityEditor.Search;
-using UnityEditor.VersionControl;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +16,7 @@ public class UIManager : MonoBehaviour
     [Header("Shared discard pile")]
     [SerializeField] private Transform discardRect;
     [SerializeField] private GameObject discardTilePrefab;
+    [SerializeField] private ScrollRect discardScroll;
 
     [SerializeField] private GameObject btnDiscard;
     [SerializeField] private GameObject btnSteal;

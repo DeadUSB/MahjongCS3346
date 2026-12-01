@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro; // FOR TESTING
@@ -125,6 +126,15 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Whether the active player is able to steal or not.
+    /// </summary>
+    private bool waitingForSteal;
+    /// <summary>
+    /// Whether the active player has chosen which type of steal
+    /// </summary>
+    private bool stealChosen;
+
+    /// <summary>
     /// Discards the given tile and ends the current turn.
     /// </summary>
     /// <param name="tile">The tile being discarded</param>
@@ -135,9 +145,9 @@ public class GameManager : MonoBehaviour
 
         // Sets the new recent discard for stealing
         recentDiscard = tile;
+        uiManager.UpdateDiscards(discards);
+        StartCoroutine(EndTurn(activePlayer)); // End the current turn and move to the next player.
 
-        // End the current turn and move to the next player.
-        NextTurn();
 
 
             // -- EVERYTHING BELOW HERE IS FOR TESTING -- 
@@ -148,36 +158,81 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Ends the current turn.
+    /// </summary>
+    /// <param name="discarder">Index of the player who just discarded.</param>
+    // EndTurn: generated with Claude (Anthropic, Claude Sonnet 5.5), Nov 30, 2026,
+    // then integrated and modified by [Warren Dee]. Pauses the turn chain to wait for the human's Steal/Pass choice.
+    private IEnumerator EndTurn(int discarder)
+    {
+        yield return new WaitForSeconds(0.6f);   //Pause coroutine for a bit so bot turns are readable
+        uiManager.HideOptions();// Player can't do anything on their turn
+
+        //Check if player can steal
+        if (CheckForSteal(discarder).Contains(players[0]))
+        {
+            waitingForSteal = true;
+            uiManager.ShowOptions(false, true, true);
+            yield return new WaitUntil(() => !waitingForSteal);   // waits for Steal or Pass
+            uiManager.HideOptions();
+
+            if (stealChosen)
+            {
+                discards.RemoveAt(discards.Count - 1);            // the tile leaves the pile
+                players[0].Draw(recentDiscard);
+                activePlayer = 0;
+                uiManager.UpdateDiscards(discards);
+                uiManager.UpdateHand(players[0]);
+                uiManager.ShowOptions(true, false, false);        // now you must discard
+                yield break;
+            }
+        }
+        NextTurn();
+    }
+
+    /// <summary>
+    /// Resolves a steal or a pass.
+    /// </summary>
+    /// <param name="steal">True if player is stealing. False if player is passing.</param>
+    public void ResolveSteal(bool steal)
+    {
+        if (!waitingForSteal) return;
+        stealChosen = steal;
+        waitingForSteal = false;
+    }
+
+    /// <summary>
     /// Gives the most recent discard to the player that called the steal.
     /// Sets the active turn to the player.
     /// </summary>
     /// <param name="player">The player stealing the recent discard.</param>
-    public void Steal(Player player)
-    {
-        player.Draw(recentDiscard);
-        activePlayer = players.IndexOf(player);
-    }
+    // public void Steal(Player player)
+    // {
+    //     player.Draw(recentDiscard);
+    //     activePlayer = players.IndexOf(player);
+    // }
 
     /// <summary>
     /// Checks if any players can steal the recent discard.
     /// </summary>
+    /// <param name="discarder">The player who discarded.</param>
     /// <remarks>
     /// <i>Could we implement this as a Coroutine?</i>
     /// </remarks>
-    private List<Player> CheckForSteal()
+    private List<Player> CheckForSteal(int discarder)
     {
         List<Player> stealers = new();
-        foreach (Player player in players)
+        for(int i = 0; i < players.Count; ++i)
         {
-            var steal = player.CanSteal(recentDiscard);
-
-            if (steal != null)
+            if(i == discarder) continue;//Discarder can't steal from themselves silly
+                bool isNext = i == (discarder+1) % players.Count;//
+           // TODONE^^^: check the tile in question was discarded by the player on their left
+            
+            
+            if(players[i].GetStealMeld(recentDiscard, isNext) != null)
             {
-                if (steal is MeldType.Chow)
-                {
-                    // TODO: check the tile in question was discarded by the player on their left
-                }
-
+                stealers.Add(players[i]);
+            }
                 // Propose the option of stealing to the player.
 
                 // If they want to steal, set the activePlayer to their position in the list.
@@ -185,9 +240,8 @@ public class GameManager : MonoBehaviour
 
                 // If they do not want to steal, we progress turn order as normal.
 
-                Debug.Log(player + " can steal " + recentDiscard + " to form a " + steal);
-                stealers.Add(player);
-            }
+                //Debug.Log(players[i] + " can steal " + recentDiscard + " to form a " + steal);
+                //stealers.Add(players[i]);
         }
 
         return stealers;
@@ -197,29 +251,19 @@ public class GameManager : MonoBehaviour
     // TODO: maybe figure out a better way to handle game state and the current player's turn
 
     /// <summary>
-    /// Moves on to the next player's turn
+    /// Moves on to the next player's turn. (NOTE: Doesn't check for steals anymore, EndTurn does that now.)
     /// </summary>
     private void NextTurn()
     {
-        var stealers = CheckForSteal();
-
-        // Check if any players can steal the recent discard.
-        if (stealers.Count > 0)
-        {
-            if (stealers.Contains(players[0]))
-            {
-                uiManager.ShowOptions(false, true, true);
-                // return;
-
-                // TODO: find a way to pass the steal elegantly
-            }
+        //If the deck is empty there is no more game :(
+        if (deck.Count == 0) {
+             EndGame(null); return; 
         }
 
-        // Moves on to next player's turn
-        activePlayer = (activePlayer >= players.Count - 1) ? 0 : activePlayer + 1;
-        activePlayerLabel.text = "player: " + (activePlayer+1);
+        //Move on to the next player's tern
+        activePlayer = (activePlayer + 1) % 4;
+        activePlayerLabel.text = "player: " + (activePlayer + 1);
         Draw(players[activePlayer]);
-
         uiManager.UpdateDiscards(discards);
 
         if (activePlayer != 0)  // Here is where the AI makes their move
