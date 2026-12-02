@@ -95,7 +95,7 @@ public class Player : MonoBehaviour
     /// </remarks>
     public void Steal()
     {
-        manager.ResolveSteal(this);
+        manager.ResolveSteal(true);
     }
 
 
@@ -107,7 +107,7 @@ public class Player : MonoBehaviour
     /// </remarks>
     public void Pass()
     {
-        
+        manager.ResolveSteal(false);
     }
 
 
@@ -180,10 +180,19 @@ public class Player : MonoBehaviour
 
         var runs = hand.GroupBy(x => x);
 
-        // foreach (Suit suit in Enum.GetValues(typeof(Suit)))
-        // {
-        //     runs[suit]
-        // }
+        foreach (Tile tile in hand)
+        {
+            var suit = tile.GetSuit();
+            if (suit is Suit.DOTS or Suit.BAMBOO or Suit.CHARACTERS)
+            {
+                int v = tile.GetValue();
+                bool Has(int x) => hand.Any(t => t.GetSuit() == suit && t.GetValue() == x);
+                if ((Has(v - 2) && Has(v - 1)) || (Has(v - 1) && Has(v + 1)) || (Has(v + 1) && Has(v + 2))) 
+                    melds.Add(new(MeldType.Chow, false, new List<Tile> {tile, }));
+
+                    // TODO: create the meld and place it in the melds list, make sure not to track doubles
+            }
+        }
     }
 
 
@@ -237,6 +246,4 @@ public class Player : MonoBehaviour
         }
         return null;
     }
-
-
 }

@@ -111,7 +111,7 @@ public class GameManager : MonoBehaviour
     /// <param name="fromEndOfDeck">If true, take the tile from the end instead of the front of the deck.</param>
     public void Draw(Player player, bool fromEndOfDeck = false)
     {
-        if (deck.Count == 0) EndGame(null); // Deck is empty, game is a tie
+        if (deck.Count == 0) EndGame(); // Deck is empty, game is a tie
 
         if (fromEndOfDeck)
         {
@@ -180,6 +180,7 @@ public class GameManager : MonoBehaviour
             {
                 discards.RemoveAt(discards.Count - 1);            // the tile leaves the pile
                 players[0].Draw(recentDiscard);
+                recentDiscard = null;
                 activePlayer = 0;
                 uiManager.UpdateDiscards(discards);
                 uiManager.UpdateHand(players[0]);
@@ -187,6 +188,9 @@ public class GameManager : MonoBehaviour
                 yield break;
             }
         }
+
+        // TODO: check if the player has won
+
         NextTurn();
     }
 
@@ -257,7 +261,7 @@ public class GameManager : MonoBehaviour
     {
         //If the deck is empty there is no more game :(
         if (deck.Count == 0) {
-             EndGame(null); return; 
+            EndGame(); return; 
         }
 
         //Move on to the next player's tern
@@ -303,7 +307,7 @@ public class GameManager : MonoBehaviour
     /// If null, the game is a draw.
     /// </summary>
     /// <param name="winner">The winner of the game. If null, the game is a draw.</param>
-    private void EndGame(Player winner)
+    private void EndGame(Player winner=null)
     {
         // TODO: Proper game-end logic, though this will likely be solved in the UI.
 

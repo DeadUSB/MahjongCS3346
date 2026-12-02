@@ -4917,10 +4917,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 741639636}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 791.8711, y: 395.7173}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &658802207
 MonoBehaviour:
@@ -4942,7 +4942,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Sample Text
+  m_text: '[player] has won the game!'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
   m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
@@ -5697,7 +5697,7 @@ GameObject:
   - component: {fileID: 741639638}
   - component: {fileID: 741639637}
   m_Layer: 5
-  m_Name: PopupSection
+  m_Name: Victory Screen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5718,8 +5718,8 @@ RectTransform:
   - {fileID: 658802206}
   m_Father: {fileID: 2054466138}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1000, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
