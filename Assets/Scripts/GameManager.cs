@@ -39,6 +39,11 @@ public class GameManager : MonoBehaviour
     /// </summary>
     private int activePlayer;
 
+    /// <summary>
+    /// Whether the game is over or not.
+    /// </summary>
+    private bool gameOver = false;
+
 
         // VARIABLES FOR TESTING: REMOVE LATER
     [Header("TESTING VARIABLES")]
@@ -47,6 +52,49 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Transform handRect;
     [SerializeField] private TextMeshProUGUI activePlayerLabel;
     [SerializeField] private TextMeshProUGUI recentDiscardLabel;
+    [SerializeField] private bool rigWinOnDiscard = false;
+
+    [ContextMenu("Test win check")]
+    private void TestWinCheck()
+    {
+        var hand = new List<Tile>();
+        void Put(Suit s, int v, int n = 1) { for (int i = 0; i < n; ++i) hand.Add(buildTile(s, v)); }
+
+        Put(Suit.DOTS, 1); Put(Suit.DOTS, 2); Put(Suit.DOTS, 3);
+        Put(Suit.DOTS, 4); Put(Suit.DOTS, 5); Put(Suit.DOTS, 6);
+        Put(Suit.BAMBOO, 7, 3);
+        Put(Suit.CHARACTERS, 2, 3);
+        Put(Suit.CHARACTERS, 5, 2);
+
+        Debug.Log("14 tiles: " + MahjongRules.IsWinningHand(hand, 0) + " (expect True)");
+        hand.RemoveAt(hand.Count - 1);
+        Debug.Log("13 tiles: " + MahjongRules.IsWinningHand(hand, 0) + " (expect False)");
+    }
+
+    [Header("Testing")]
+    [SerializeField] private bool rigWinningHand = false;
+
+    // Takes one copy of a tile out of the deck and returns it (null if none are left)
+    private Tile TakeFromDeck(Suit suit, int value)
+    {
+        Tile t = deck.Find(x => x.GetSuit() == suit && x.GetValue() == value);
+        if (t != null) deck.Remove(t);
+        return t;
+    }
+
+    // Gives the player 13 tiles that need exactly one more tile to win: the 5 of characters.
+    private void RigHand(Player p)
+    {
+        (Suit, int)[] tiles =
+        {
+            (Suit.DOTS, 1), (Suit.DOTS, 2), (Suit.DOTS, 3),                      // run
+            (Suit.DOTS, 4), (Suit.DOTS, 5), (Suit.DOTS, 6),                      // run
+            (Suit.BAMBOO, 7), (Suit.BAMBOO, 7), (Suit.BAMBOO, 7),               // triplet
+            (Suit.CHARACTERS, 2), (Suit.CHARACTERS, 2), (Suit.CHARACTERS, 2),    // triplet
+            (Suit.CHARACTERS, 5)                                                 // half of the pair
+        };
+        foreach (var (suit, value) in tiles) p.Draw(TakeFromDeck(suit, value));
+    }
 
 
     void Start()
@@ -61,11 +109,14 @@ public class GameManager : MonoBehaviour
         buildDeck();
         deck.Shuffle();
         
+        if (rigWinningHand || rigWinOnDiscard) RigHand(players[0]);            // NEW: before the normal deal
+
         // Every player begins by drawing 13 tiles.
         for (int i = 0; i < 13; ++i)
         {
             foreach (Player player in players)
             {
+                if ((rigWinningHand || rigWinOnDiscard) && player == players[0]) continue;   // NEW: already has its 13
                 Draw(player);
             }
         }
@@ -74,11 +125,18 @@ public class GameManager : MonoBehaviour
         uiManager.UpdateDiscards(discards);
         uiManager.HideOptions();
 
-        // Pick dealer at random
-        activePlayer = UnityEngine.Random.Range(0, players.Count);
+        // Pick dealer at random, unless we are testing
+        // dealer: player 1 for the draw test, player 2 for the discard test
+        activePlayer = rigWinOnDiscard ? 1 : rigWinningHand ? 0 : UnityEngine.Random.Range(0, players.Count);
         activePlayerLabel.text = "player: " + (activePlayer+1);
 
+        Tile five = null;
+        if (rigWinningHand || rigWinOnDiscard) { five = TakeFromDeck(Suit.CHARACTERS, 5); deck.Insert(0, five); }
+
         Draw(players[activePlayer]); // Dealer must draw an extra tile to discard
+        Debug.Log($"[RIG] dealer={activePlayer} p1 tiles={players[0].GetHand().Count} canWin={players[0].CanWin()}");
+        Debug.Log($"[RIG] rig={rigWinningHand} dealer={activePlayer} p1 hand ({players[0].GetHand().Count}): "
+        + string.Join(", ", players[0].GetHand().Select(t => t.ToString())));
 
         if (activePlayer != 0)
         {
@@ -89,6 +147,7 @@ public class GameManager : MonoBehaviour
         else
         {
             uiManager.UpdateHand(players[0]);
+            if (players[0].CanWin()) { EndGame(players[0]); return; }   // NEW
             uiManager.ShowOptions(true, false, false);
         }
 
@@ -111,7 +170,11 @@ public class GameManager : MonoBehaviour
     /// <param name="fromEndOfDeck">If true, take the tile from the end instead of the front of the deck.</param>
     public void Draw(Player player, bool fromEndOfDeck = false)
     {
-        if (deck.Count == 0) EndGame(); // Deck is empty, game is a tie
+        if (deck.Count == 0)
+        {
+            EndGame() ; // Deck is empty, game is a tie
+            return;
+        } 
 
         if (fromEndOfDeck)
         {
@@ -140,6 +203,8 @@ public class GameManager : MonoBehaviour
     /// <param name="tile">The tile being discarded</param>
     public void Discard(Tile tile)
     {
+        if (gameOver) return;
+
         // Puts the discarded tile in the discards pile
         discards.Add(tile);
 
@@ -165,12 +230,27 @@ public class GameManager : MonoBehaviour
     // then integrated and modified by [Warren Dee]. Pauses the turn chain to wait for the human's Steal/Pass choice.
     private IEnumerator EndTurn(int discarder)
     {
+        Debug.Log($"[EndTurn] discarder={discarder} tile={recentDiscard}");
         yield return new WaitForSeconds(0.6f);   //Pause coroutine for a bit so bot turns are readable
+        
+        //Check if any players can win
+        for (int k = 1; k < players.Count; ++k)
+        {
+            
+            Player p = players[(discarder + k) % players.Count];
+            
+            // inside the for loop, before the if:
+            Debug.Log($"[EndTurn] player {(discarder + k) % players.Count} tiles={p.GetHand().Count} canWinOn={p.CanWinOn(recentDiscard)}");
+            //If player can win, end the game
+            if (p.CanWinOn(recentDiscard)) { EndGame(p); yield break; }
+        }
+        
         uiManager.HideOptions();// Player can't do anything on their turn
 
         //Check if player can steal
         if (CheckForSteal(discarder).Contains(players[0]))
         {
+            stealChosen = false;//Reset selection
             waitingForSteal = true;
             uiManager.ShowOptions(false, true, true);
             yield return new WaitUntil(() => !waitingForSteal);   // waits for Steal or Pass
@@ -179,7 +259,7 @@ public class GameManager : MonoBehaviour
             if (stealChosen)
             {
                 discards.RemoveAt(discards.Count - 1);            // the tile leaves the pile
-                players[0].Draw(recentDiscard);
+                players[0].ClaimMeld(recentDiscard, (discarder+1)%players.Count == 0);//Claim the meld
                 recentDiscard = null;
                 activePlayer = 0;
                 uiManager.UpdateDiscards(discards);
@@ -268,12 +348,15 @@ public class GameManager : MonoBehaviour
         activePlayer = (activePlayer + 1) % 4;
         activePlayerLabel.text = "player: " + (activePlayer + 1);
         Draw(players[activePlayer]);
+
+        //Auto declare win if the active player draws into a win
+        if (players[activePlayer].CanWin()) { EndGame(players[activePlayer]); return; }
         uiManager.UpdateDiscards(discards);
 
         if (activePlayer != 0)  // Here is where the AI makes their move
         {   // The greatest AI to ever exist
             var plr = players[activePlayer];
-            plr.SelectTile(plr.GetHand().Last());
+            plr.SelectTile(rigWinOnDiscard ? five : plr.GetHand().Last());
             plr.Discard();
         }
         else
@@ -311,15 +394,11 @@ public class GameManager : MonoBehaviour
     {
         // TODO: Proper game-end logic, though this will likely be solved in the UI.
 
-        if (winner == null)
-        {
-            Debug.Log("Game is a draw!");
-        }
-        else
-        {
-            // TODO: Validate the player has actually won...
-            Debug.Log(winner.name + " is the winner!!");
-        }
+        //gameOver = true;
+        string msg = winner == null ? "Draw game!" : winner.name + " wins!";
+        Debug.Log(msg);
+        uiManager.HideOptions();
+        uiManager.PopupScreen(msg);      // popupPanel and popupText must be assigned in UIManager's Inspector
     }
 
 
@@ -337,7 +416,10 @@ public class GameManager : MonoBehaviour
             {
                 if (suit is Suit.FLOWERS or Suit.SEASONS) // 1 of each flower & season
                 {
-                    deck.Add(tile);
+                    //deck.Add(tile); --Nothing handles flowers or seasons so I'm going to skip them for now
+                    //- Warren
+
+                    continue;
                 }
                 else // 4 of every other tile
                 {

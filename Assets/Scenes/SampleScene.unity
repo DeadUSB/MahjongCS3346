@@ -758,6 +758,7 @@ MonoBehaviour:
   handRect: {fileID: 0}
   activePlayerLabel: {fileID: 1057053079}
   recentDiscardLabel: {fileID: 0}
+  rigWinningHand: 1
 --- !u!4 &148326787
 Transform:
   m_ObjectHideFlags: 0
@@ -12377,7 +12378,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -77.38}
+  m_AnchoredPosition: {x: 0, y: -77.37988}
   m_SizeDelta: {x: 1073.2622, y: 154.76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1999685422
