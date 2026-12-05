@@ -25,4 +25,14 @@ public class Meld
     {
         return revealed;
     }
+
+    public MeldType getType()
+    {
+        return type;
+    }
+
+    public List<Tile> getTiles()
+    {
+        return tiles;
+    }
 }
