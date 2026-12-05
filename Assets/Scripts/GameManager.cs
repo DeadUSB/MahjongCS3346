@@ -141,7 +141,8 @@ public class GameManager : MonoBehaviour
         if (activePlayer != 0)
         {
             var plr = players[activePlayer];
-            plr.SelectTile(plr.GetHand().Last());
+            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards);
+            plr.SelectTile(discard);
             plr.Discard();
         }
         else
@@ -356,7 +357,8 @@ public class GameManager : MonoBehaviour
         if (activePlayer != 0)  // Here is where the AI makes their move
         {   // The greatest AI to ever exist
             var plr = players[activePlayer];
-            plr.SelectTile(rigWinOnDiscard ? five : plr.GetHand().Last());
+            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards);
+            plr.SelectTile(discard);
             plr.Discard();
         }
         else
