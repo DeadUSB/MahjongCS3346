@@ -758,7 +758,8 @@ MonoBehaviour:
   handRect: {fileID: 0}
   activePlayerLabel: {fileID: 1057053079}
   recentDiscardLabel: {fileID: 0}
-  rigWinningHand: 1
+  rigWinOnDiscard: 0
+  rigWinningHand: 0
 --- !u!4 &148326787
 Transform:
   m_ObjectHideFlags: 0
@@ -1201,8 +1202,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Discards
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
-  m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1573,8 +1574,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1520205992}
   m_HandleRect: {fileID: 1520205991}
   m_Direction: 2
-  m_Value: 0.99999696
-  m_Size: 0.6105044
+  m_Value: 0.9999972
+  m_Size: 0.61050445
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -2193,8 +2194,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Player 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
-  m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6152,8 +6153,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Pass
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
-  m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6557,8 +6558,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Discard
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
-  m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -7118,8 +7119,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Your hand
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
-  m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -7812,8 +7813,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Steal
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
-  m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -12429,8 +12430,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Hong Kong Mahjong
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
-  m_sharedMaterial: {fileID: 5172499410401003487, guid: b1eab3ebab6447d489ac44717daeecbe, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
