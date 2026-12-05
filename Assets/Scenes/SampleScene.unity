@@ -1572,8 +1572,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1520205992}
   m_HandleRect: {fileID: 1520205991}
   m_Direction: 2
-  m_Value: 0.9999972
-  m_Size: 0.61050445
+  m_Value: 0.99999696
+  m_Size: 0.6105044
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -2086,6 +2086,7 @@ GameObject:
   m_Component:
   - component: {fileID: 299853653}
   - component: {fileID: 299853654}
+  - component: {fileID: 299853655}
   m_Layer: 0
   m_Name: Player4
   m_TagString: Untagged
@@ -2120,6 +2121,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3e6e838dc557d823ad5f8cbf87df093, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &299853655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 299853652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732b7776e3e3bf64faf428e83c30c93e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AIPlayer
 --- !u!1 &310613053
 GameObject:
   m_ObjectHideFlags: 0
@@ -9798,6 +9811,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1377552557}
   - component: {fileID: 1377552558}
+  - component: {fileID: 1377552559}
   m_Layer: 0
   m_Name: Player3
   m_TagString: Untagged
@@ -9832,6 +9846,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3e6e838dc557d823ad5f8cbf87df093, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1377552559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377552556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732b7776e3e3bf64faf428e83c30c93e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AIPlayer
 --- !u!1001 &1415651832
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13617,6 +13643,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2136559677}
   - component: {fileID: 2136559678}
+  - component: {fileID: 2136559679}
   m_Layer: 0
   m_Name: Player2
   m_TagString: Untagged
@@ -13651,6 +13678,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3e6e838dc557d823ad5f8cbf87df093, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &2136559679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2136559676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732b7776e3e3bf64faf428e83c30c93e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AIPlayer
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
