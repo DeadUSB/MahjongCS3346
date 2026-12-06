@@ -356,7 +356,7 @@ public class GameManager : MonoBehaviour
         if (activePlayer != 0)  // Here is where the AI makes their move
         {   // The greatest AI to ever exist
             var plr = players[activePlayer];
-            plr.SelectTile(rigWinOnDiscard ? five : plr.GetHand().Last());
+            //plr.SelectTile(rigWinOnDiscard ? five : plr.GetHand().Last());
             plr.Discard();
         }
         else
