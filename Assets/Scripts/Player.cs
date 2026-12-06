@@ -35,7 +35,7 @@ public class Player : MonoBehaviour
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void OnEnable()
     {
         manager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
     }
@@ -48,6 +48,16 @@ public class Player : MonoBehaviour
     {
         return hand;
     }
+
+    /// <summary>
+    /// Returns this player's visible melds.
+    /// </summary>
+    /// <returns>This player's visible melds.</returns>
+    public List<Meld> GetMelds()
+    {
+        return melds;
+    }
+
 
     /// <summary>
     /// Places the tile into this player's hand.
@@ -76,7 +86,7 @@ public class Player : MonoBehaviour
     {
         if (hand.Contains(selectedTile)) {
             hand.Remove(selectedTile);
-            GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>().Discard(selectedTile);
+            manager.Discard(selectedTile);
             selectedTile = null;
         }
         else

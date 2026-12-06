@@ -138,10 +138,16 @@ public class GameManager : MonoBehaviour
         Debug.Log($"[RIG] rig={rigWinningHand} dealer={activePlayer} p1 hand ({players[0].GetHand().Count}): "
         + string.Join(", ", players[0].GetHand().Select(t => t.ToString())));
 
+        // Update UI
+        players[1].GetComponent<AIPlayer>().info.UpdateUI();
+        players[2].GetComponent<AIPlayer>().info.UpdateUI();
+        players[3].GetComponent<AIPlayer>().info.UpdateUI();
+
         if (activePlayer != 0)
         {
             var plr = players[activePlayer];
-            plr.SelectTile(plr.GetHand().Last());
+            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards);
+            plr.SelectTile(discard);
             plr.Discard();
         }
         else
@@ -210,7 +216,11 @@ public class GameManager : MonoBehaviour
 
         // Sets the new recent discard for stealing
         recentDiscard = tile;
-        uiManager.UpdateDiscards(discards);
+        uiManager.RefreshAll(players[0], discards);
+        players[1].GetComponent<AIPlayer>().info.UpdateUI();
+        players[2].GetComponent<AIPlayer>().info.UpdateUI();
+        players[3].GetComponent<AIPlayer>().info.UpdateUI();
+
         StartCoroutine(EndTurn(activePlayer)); // End the current turn and move to the next player.
 
 
@@ -356,6 +366,8 @@ public class GameManager : MonoBehaviour
         if (activePlayer != 0)  // Here is where the AI makes their move
         {   // The greatest AI to ever exist
             var plr = players[activePlayer];
+            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards);
+            plr.SelectTile(discard);
             //plr.SelectTile(rigWinOnDiscard ? five : plr.GetHand().Last());
             plr.Discard();
         }
