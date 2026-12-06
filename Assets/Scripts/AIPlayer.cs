@@ -13,6 +13,9 @@ public class AIPlayer : MonoBehaviour
     private int oneNineNeighbourDeduction = 12;
     private int twoEightNeighbourDeduction = 9;
     private int defaultNeighbourDeduction = 6;
+
+    [HideInInspector] public PlayerInformation info;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

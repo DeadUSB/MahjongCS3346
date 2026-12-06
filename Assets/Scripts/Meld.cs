@@ -26,12 +26,12 @@ public class Meld
         return revealed;
     }
 
-    public MeldType getType()
+    public MeldType GetMeldType()
     {
         return type;
     }
 
-    public List<Tile> getTiles()
+    public List<Tile> GetTiles()
     {
         return tiles;
     }

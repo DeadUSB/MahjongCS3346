@@ -138,6 +138,11 @@ public class GameManager : MonoBehaviour
         Debug.Log($"[RIG] rig={rigWinningHand} dealer={activePlayer} p1 hand ({players[0].GetHand().Count}): "
         + string.Join(", ", players[0].GetHand().Select(t => t.ToString())));
 
+        // Update UI
+        players[1].GetComponent<AIPlayer>().info.UpdateUI();
+        players[2].GetComponent<AIPlayer>().info.UpdateUI();
+        players[3].GetComponent<AIPlayer>().info.UpdateUI();
+
         if (activePlayer != 0)
         {
             var plr = players[activePlayer];
@@ -211,7 +216,11 @@ public class GameManager : MonoBehaviour
 
         // Sets the new recent discard for stealing
         recentDiscard = tile;
-        uiManager.UpdateDiscards(discards);
+        uiManager.RefreshAll(players[0], discards);
+        players[1].GetComponent<AIPlayer>().info.UpdateUI();
+        players[2].GetComponent<AIPlayer>().info.UpdateUI();
+        players[3].GetComponent<AIPlayer>().info.UpdateUI();
+
         StartCoroutine(EndTurn(activePlayer)); // End the current turn and move to the next player.
 
 
