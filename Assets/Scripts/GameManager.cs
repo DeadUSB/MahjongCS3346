@@ -371,6 +371,7 @@ public class GameManager : MonoBehaviour
             var plr = players[activePlayer];
             Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards, fullDeck);
             plr.SelectTile(discard);
+            //plr.SelectTile(rigWinOnDiscard ? five : plr.GetHand().Last());
             plr.Discard();
         }
         else
