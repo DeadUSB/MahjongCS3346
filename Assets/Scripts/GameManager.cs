@@ -16,6 +16,8 @@ public class GameManager : MonoBehaviour
     /// </summary>
     private List<Tile> deck;
 
+    private List<Tile> fullDeck; //A fixed list of every tile in the game, used for monte carlo
+
     /// <summary>
     /// All tiles discarded by players.
     /// </summary>
@@ -107,6 +109,7 @@ public class GameManager : MonoBehaviour
 
         // Prepare the deck
         buildDeck();
+        fullDeck = new List<Tile>(deck);
         deck.Shuffle();
         
         if (rigWinningHand || rigWinOnDiscard) RigHand(players[0]);            // NEW: before the normal deal
@@ -146,7 +149,7 @@ public class GameManager : MonoBehaviour
         if (activePlayer != 0)
         {
             var plr = players[activePlayer];
-            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards);
+            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards, fullDeck);
             plr.SelectTile(discard);
             plr.Discard();
         }
@@ -366,7 +369,7 @@ public class GameManager : MonoBehaviour
         if (activePlayer != 0)  // Here is where the AI makes their move
         {   // The greatest AI to ever exist
             var plr = players[activePlayer];
-            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards);
+            Tile discard = plr.GetComponent<AIPlayer>().ChooseNextMove(plr.GetHand(), discards, fullDeck);
             plr.SelectTile(discard);
             plr.Discard();
         }
